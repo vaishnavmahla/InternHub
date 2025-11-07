@@ -1,0 +1,19 @@
+# Dependencies
+/node_modules
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment Variables & Credentials (CRUCIAL for security)
+.env
+.env.*
+.gitignore.local
+
+# Build artifacts
+/dist
+/build
+
+# OS generated files
+.DS_Store
+Thumbs.db
