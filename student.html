@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internship Dashboard | Internship Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#5a3e8a",
+            accent: "#f97316",
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-lime-100 font-serif">
+  <nav class="fixed top-0 left-0 w-full bg-yellow-200 border-b-4 border-purple-700 z-50 h-16 flex items-center">
+  <div class="max-w-7xl mx-auto flex items-center justify-between p-4 w-full">
+    <h1 class="text-2xl font-bold text-purple-700">InternHub</h1>
+    <ul class="flex gap-6 text-gray-700 font-medium">
+      <li><a href="homepage2.html#home" class="hover:text-orange-600">Home</a></li>
+      <li><a href="homepage2.html#offers" class="hover:text-orange-600">Offers</a></li>
+      <li><a href="homepage2.html#companies" class="hover:text-orange-600">Companies</a></li>
+      <li><a href="homepage2.html#contact" class="hover:text-orange-600">Contact Us</a></li>
+      <li><a href="student.html" class="font-bold text-purple-700" id="nav-dashboard-link">My Dashboard</a></li>
+    </ul>
+  </div>
+</nav>
+  <div class="flex min-h-screen mt-16">
+    <aside class="w-64 bg-purple-800 text-white flex flex-col">
+      <div class="p-6 text-2xl font-bold border-b border-yellow-200">
+        Dashboard
+      </div>
+      <nav class="flex-1 p-4 space-y-3">
+        <a href="#" class="block px-3 py-2 hover:bg-orange-600">Overview</a>
+        <a href="#applications" class="block px-3 py-2 hover:bg-orange-600">My Applications</a>
+        <a href="#available-internships" class="block px-3 py-2 hover:bg-orange-600">Find Internships</a>
+        <a href="#profile" class="block px-3 py-2 hover:bg-orange-600">Profile</a>
+        <a href="#settings" class="block px-3 py-2 hover:bg-orange-600">Settings</a>
+      </nav>
+      <div class="p-4 border-t border-yellow-200">
+        <button onclick="logout()" class="w-full bg-orange-500 hover:bg-orange-600 transition py-2 font-semibold">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-6">
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-purple-700" id="welcome-header">Welcome, Student 👋</h1>
+        <div class="bg-gray-200 p-3 border-2 border-purple-700">
+          <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="User" class="w-10 h-10">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white p-6 border-4 border-orange-500">
+          <h2 class="text-gray-500 text-sm mb-2">Total Applications</h2>
+          <p id="stats-total-applications" class="text-3xl font-bold text-purple-700">0</p>
+        </div>
+        </div>
+
+      <section id="applications" class="mb-10">
+        <h2 class="text-2xl font-semibold text-purple-700 mb-4">My Applications</h2>
+        <div class="overflow-x-auto bg-white border-2 border-gray-400">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-purple-700 text-white">
+              <tr>
+                <th class="p-3">Company</th>
+                <th class="p-3">Role</th>
+                <th class="p-3">Status</th>
+                <th class="p-3">Applied On</th>
+              </tr>
+            </thead>
+            <tbody id="applications-table-body">
+              <tr><td colspan="4" class="p-3 text-center text-gray-500">Loading applications...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="available-internships" class="mb-10">
+        <h2 class="text-2xl font-semibold text-purple-700 mb-4">Available Internships</h2>
+        <div class="overflow-x-auto bg-white border-2 border-gray-400">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-purple-700 text-white">
+              <tr>
+                <th class="p-3">Company</th>
+                <th class="p-3">Title</th>
+                <th class="p-3">Location</th>
+                <th class="p-3">Stipend</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="available-internships-table-body">
+              <tr><td colspan="5" class="p-3 text-center text-gray-500">Loading internships...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="profile" class="mb-10">
+        <h2 class="text-2xl font-semibold text-purple-700 mb-4">Profile</h2>
+        <div class="bg-white p-6 border-2 border-gray-400">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4" id="profile-content">
+            <p class="text-gray-500 col-span-2">Loading profile...</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings">
+        <h2 class="text-2xl font-semibold text-purple-700 mb-4">Settings</h2>
+        <div class="bg-white p-6 border-2 border-gray-400 max-w-lg">
+          <h3 class="text-lg font-semibold text-gray-800 mb-3">Change Your Password</h3>
+          <form id="password-form" onsubmit="updatePassword(event)" class="space-y-4">
+            <input type="password" id="new-password" placeholder="New Password" required class="w-full border-2 border-gray-500 p-3">
+            <input type="password" id="confirm-password" placeholder="Confirm New Password" required class="w-full border-2 border-gray-500 p-3">
+            <button type="submit" class="bg-orange-500 text-white px-6 py-2 hover:bg-orange-600 transition">
+              Update Password
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="internship-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-8 border-4 border-purple-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <h2 id="modal-title" class="text-3xl font-bold text-purple-700 mb-2">Internship Title</h2>
+      <p id="modal-company" class="text-xl text-gray-700 font-medium mb-4">Company Name</p>
+      
+      <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+        <p><strong>Location:</strong> <span id="modal-location"></span></p>
+        <p><strong>Stipend:</strong> <span id="modal-stipend"></span>/month</p>
+        <p><strong>Role:</strong> <span id="modal-role"></span></p>
+        <p><strong>Mode:</strong> <span id="modal-mode"></span></p>
+        <p><strong>Deadline:</strong> <span id="modal-deadline"></span></p>
+        <p><strong>Slots:</strong> <span id="modal-slots"></span></p>
+      </div>
+
+      <h3 class="text-lg font-semibold text-gray-800 mb-2">Description</h3>
+      <p id="modal-description" class="text-gray-600 mb-6">Full description...</p>
+      
+      <div class="flex justify-end gap-4">
+        <button type="button" onclick="closeInternshipModal()" class="bg-gray-400 text-gray-800 px-6 py-2 hover:bg-gray-500 transition">
+          Close
+        </button>
+        <button id="modal-apply-button" type="button" class="bg-teal-500 text-white px-6 py-2 hover:bg-teal-600 transition">
+          Apply Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resume-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-8 border-4 border-purple-700 w-full max-w-lg">
+      <h2 class="text-2xl font-semibold text-purple-700 mb-4">Upload Resume Link</h2>
+      <form id="resume-form" onsubmit="updateResume(event)">
+        <p class="text-gray-600 mb-4">
+          Please upload your resume to Google Drive or another public link and paste the shareable URL below.
+        </p>
+        <input 
+          type="url" 
+          id="resume-link-input" 
+          placeholder="https://your-resume-link.com" 
+          class="w-full border-2 border-gray-500 p-3" 
+          required 
+        />
+        <div class="flex justify-end gap-4 mt-6">
+          <button type="button" onclick="closeResumeModal()" class="bg-gray-400 text-gray-800 px-6 py-2 hover:bg-gray-500 transition">
+            Cancel
+          </button>
+          <button type="submit" class="bg-teal-500 text-white px-6 py-2 hover:bg-teal-600 transition">
+            Upload
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- NO LOGIC CHANGES ---
+    let currentUser = {}; 
+
+    function logout() {
+      localStorage.removeItem('user'); 
+      alert("Logging out...");
+      window.location.href = "login.html";
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = JSON.parse(localStorage.getItem('user'));
+
+      if (!user || !user.College_ID || !user.Student_ID) {
+        alert('You are not logged in. Redirecting to login page.');
+        window.location.href = 'login.html';
+        return; 
+      }
+      currentUser = user; 
+
+      const welcomeHeader = document.getElementById('welcome-header');
+      if (user.Name) {
+        welcomeHeader.textContent = `Welcome, ${user.Name} 👋`;
+      }
+      
+      fetchMyApplications(user.College_ID, user.Student_ID);
+      fetchAvailableInternships(); 
+      fetchStudentProfile(user.College_ID, user.Student_ID); 
+    });
+
+    async function fetchMyApplications(collegeId, studentId) {
+      const tableBody = document.getElementById('applications-table-body');
+      const statsEl = document.getElementById('stats-total-applications');
+      try {
+        const response = await fetch(`http://localhost:3000/api/applications/${collegeId}/${studentId}`);
+        const applications = await response.json();
+        statsEl.textContent = applications.length;
+        tableBody.innerHTML = ''; 
+
+        if (applications.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-gray-500">You have not applied to any internships yet.</td></tr>';
+          return;
+        }
+
+        applications.forEach(app => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-gray-100';
+          let statusColor = 'text-blue-600';
+          if (app.Status === 'Accepted') statusColor = 'text-green-600';
+          if (app.Status === 'Rejected') statusColor = 'text-red-600';
+          const appliedDate = new Date(app.Applied_Date).toLocaleDateString();
+          tr.innerHTML = `
+            <td class="p-3">${app.Company_Name}</td>
+            <td class="p-3">${app.Internship_Title}</td>
+            <td class="p-3 ${statusColor} font-semibold">${app.Status}</td>
+            <td class="p-3">${appliedDate}</td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      } catch (error) {
+        console.error('Error fetching applications:', error);
+        tableBody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-red-500">Could not load applications.</td></tr>';
+        statsEl.textContent = '0';
+      }
+    }
+
+    async function fetchStudentProfile(collegeId, studentId) {
+      const profileContent = document.getElementById('profile-content');
+      try {
+        const response = await fetch(`http://localhost:3000/api/students/profile/${collegeId}/${studentId}`);
+        if (!response.ok) {
+          throw new Error('Could not fetch profile');
+        }
+        const profile = await response.json();
+        
+        let resumeDisplayHtml = '';
+        if (profile.Resume_Link) {
+          resumeDisplayHtml = `<a href="${profile.Resume_Link}" target="_blank" class="text-purple-700 hover:underline">View Resume</a>`;
+        } else {
+          resumeDisplayHtml = `<button onclick="openResumeModal()" class="text-sm bg-orange-500 text-white px-3 py-1 hover:bg-orange-600 transition">Upload Resume</button>`;
+        }
+
+        const displayCGPA = profile.CGPA != null ? parseFloat(profile.CGPA).toFixed(2) : 'N/A';
+
+        profileContent.innerHTML = `
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Student ID</dt>
+            <dd class="mt-1 text-lg font-semibold text-gray-900">${profile.Student_ID}</dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Email Address</dt>
+            <dd class="mt-1 text-lg font-semibold text-gray-900">${profile.email}</dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Department</dt>
+            <dd class="mt-1 text-lg font-semibold text-gray-900">${profile.Dept}</dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Year</dt>
+            <dd class="mt-1 text-lg font-semibold text-gray-900">${profile.Year}</dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">CGPA</dt>
+            <dd class="mt-1 text-lg font-semibold text-green-600">${displayCGPA}</dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Resume</dt>
+            <dd class="mt-1 text-lg font-semibold text-gray-900">${resumeDisplayHtml}</dd>
+          </div>
+        `;
+        
+      } catch (error) {
+        console.error('Error fetching student profile:', error);
+        profileContent.innerHTML = '<p class="text-red-500 col-span-2">Could not load profile details.</p>';
+      }
+    }
+
+    async function fetchAvailableInternships() {
+      const tableBody = document.getElementById('available-internships-table-body');
+      try {
+        const response = await fetch('http://localhost:3000/api/internships');
+        if (!response.ok) throw new Error('Failed to fetch internships');
+        const internships = await response.json();
+
+        tableBody.innerHTML = '';
+        if (internships.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="5" class="p-3 text-center text-gray-500">No internships are available right now.</td></tr>';
+          return;
+        }
+        
+        internships.forEach(internship => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-gray-100';
+          tr.innerHTML = `
+            <td class="p-3">${internship.Company_Name}</td>
+            <td class="p-3">${internship.Title}</td>
+            <td class="p-3">${internship.Location}</td>
+            <td class="p-3">₹${internship.Stipend}/month</td>
+            <td class="p-3">
+              <button onclick='openInternshipModal(${JSON.stringify(internship)})' class="bg-teal-500 text-white px-3 py-1 hover:bg-teal-600 text-sm">
+                View & Apply
+              </button>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      } catch (error) {
+        console.error('Error fetching available internships:', error);
+        tableBody.innerHTML = '<tr><td colspan="5" class="p-3 text-center text-red-500">Could not load internships.</td></tr>';
+      }
+    }
+
+    function openResumeModal() {
+      document.getElementById('resume-link-input').value = ''; 
+      document.getElementById('resume-modal').classList.remove('hidden');
+    }
+
+    function closeResumeModal() {
+      document.getElementById('resume-modal').classList.add('hidden');
+    }
+
+    async function updateResume(event) {
+      event.preventDefault(); 
+      const newLink = document.getElementById('resume-link-input').value;
+
+      if (!newLink) {
+        alert('Please paste a link.');
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:3000/api/students/resume', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            collegeId: currentUser.College_ID,
+            studentId: currentUser.Student_ID,
+            resumeLink: newLink
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Failed to update resume');
+        
+        alert('Resume updated successfully!');
+        closeResumeModal();
+        fetchStudentProfile(currentUser.College_ID, currentUser.Student_ID);
+
+      } catch (error) {
+        console.error('Error updating resume:', error);
+        alert(`Error: ${error.message}`);
+      }
+    }
+
+    function openInternshipModal(internship) {
+      document.getElementById('modal-title').textContent = internship.Title;
+      document.getElementById('modal-company').textContent = internship.Company_Name;
+      document.getElementById('modal-location').textContent = internship.Location;
+      document.getElementById('modal-stipend').textContent = `₹${internship.Stipend}`;
+      document.getElementById('modal-role').textContent = internship.Role;
+      document.getElementById('modal-mode').textContent = internship.Mode;
+      document.getElementById('modal-slots').textContent = internship.Slots_Available;
+      document.getElementById('modal-deadline').textContent = new Date(internship.Dead_Line).toLocaleDateString();
+      document.getElementById('modal-description').textContent = internship.Description || 'No description provided.';
+      document.getElementById('modal-apply-button').onclick = () => applyForInternship(internship.Internship_ID);
+      document.getElementById('internship-modal').classList.remove('hidden');
+    }
+    
+    function closeInternshipModal() {
+      document.getElementById('internship-modal').classList.add('hidden');
+    }
+
+    async function applyForInternship(internshipId) {
+      if (!confirm('Are you sure you want to apply for this internship?')) return;
+
+      try {
+        const response = await fetch('http://localhost:3000/api/applications/apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            collegeId: currentUser.College_ID,
+            studentId: currentUser.Student_ID,
+            internshipId: internshipId
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to apply');
+        }
+
+        alert('Application submitted successfully!');
+        closeInternshipModal();
+        fetchMyApplications(currentUser.College_ID, currentUser.Student_ID);
+
+      } catch (error) {
+        console.error('Error applying for internship:', error);
+        alert(`Error: ${error.message}`);
+      }
+    }
+
+    async function updatePassword(event) {
+      event.preventDefault();
+      const newPassword = document.getElementById('new-password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+
+      if (newPassword !== confirmPassword) {
+        alert('Passwords do not match. Please try again.');
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:3000/api/students/password', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            collegeId: currentUser.College_ID,
+            studentId: currentUser.Student_ID,
+            newPassword: newPassword
+          })
+        });
+        
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Failed to update password');
+        
+        alert('Password updated successfully!');
+        document.getElementById('password-form').reset();
+
+      } catch (error) {
+        console.error('Error updating password:', error);
+        alert(`Error: ${error.message}`);
+      }
+    }
+  </script>
+</body>
+</html>

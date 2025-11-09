@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Dashboard | Internship Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#5a3e8a",   // Muddy Purple
+            accent: "#f97316",    // Bright Orange
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-lime-100 font-serif flex h-screen">
+  <nav class="fixed top-0 left-0 w-full bg-yellow-200 border-b-4 border-purple-700 z-50 h-16 flex items-center">
+  <div class="max-w-7xl mx-auto flex items-center justify-between p-4 w-full">
+    <h1 class="text-2xl font-bold text-purple-700">InternHub</h1>
+    <ul class="flex gap-6 text-gray-700 font-medium">
+      <li><a href="homepage2.html#home" class="hover:text-orange-600">Home</a></li>
+      <li><a href="homepage2.html#offers" class="hover:text-orange-600">Offers</a></li>
+      <li><a href="homepage2.html#companies" class="hover:text-orange-600">Companies</a></li>
+      <li><a href="homepage2.html#contact" class="hover:text-orange-600">Contact Us</a></li>
+      <li><a href="college.html" class="font-bold text-purple-700" id="nav-dashboard-link">My Dashboard</a></li>
+    </ul>
+  </div>
+</nav>
+  
+<aside class="fixed top-16 left-0 h-[calc(100vh-4rem)] w-64 bg-purple-800 text-white flex flex-col">
+    <div class="p-6 text-2xl font-bold border-b border-yellow-200" id="college-name-header">
+      College Panel
+    </div>
+    
+    <nav class="flex-1 p-4 space-y-3 overflow-y-auto">
+      <a href="#students" class="block px-3 py-2 hover:bg-orange-600">Manage Students</a>
+      <a href="#applications" class="block px-3 py-2 hover:bg-orange-600">View Applications</a>
+      <a href="#reports" class="block px-3 py-2 hover:bg-orange-600">Dashboard/Reports</a>
+    </nav>
+
+    <div class="p-4 border-t border-yellow-200">
+      <button onclick="logout()" class="w-full bg-orange-500 hover:bg-orange-600 transition py-2 font-semibold">
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="ml-64 flex-1 overflow-y-auto p-8 space-y-10 mt-16">
+
+    <section id="students" class="bg-white p-6 border-2 border-gray-400">
+      <h2 class="text-2xl font-bold text-purple-700 mb-4">Manage Students</h2>
+      
+      <form id="add-student-form" onsubmit="addStudent(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 p-4 border rounded-lg">
+        <input type="text" id="new-student-name" placeholder="Student Name" class="border-2 border-gray-500 p-3" required>
+        <input type="text" id="new-student-id" placeholder="Student ID (e.g., S001)" class="border-2 border-gray-500 p-3" required>
+        <input type="email" id="new-student-email" placeholder="Email" class="border-2 border-gray-500 p-3" required>
+        <input type="text" id="new-student-dept" placeholder="Department (e.g., CSE)" class="border-2 border-gray-500 p-3" required>
+        <input type="number" id="new-student-year" placeholder="Year (e.g., 3)" class="border-2 border-gray-500 p-3" required>
+        <input type="number" id="new-student-cgpa" placeholder="CGPA (e.g., 8.5)" step="0.01" class="border-2 border-gray-500 p-3" required>
+        <input type="text" id="new-student-password" placeholder="Initial Password" class="border-2 border-gray-500 p-3" required>
+        <button type="submit" class="md:col-span-3 bg-teal-500 text-white py-2 hover:bg-teal-600 transition">Add Student</button>
+      </form>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <select id="filter-dept" onchange="applyFilters()" class="border-2 border-gray-500 p-3">
+          <option value="">Filter by Department</option>
+        </select>
+        <select id="filter-year" onchange="applyFilters()" class="border-2 border-gray-500 p-3">
+          <option value="">Filter by Year</option>
+        </select>
+        <button onclick="clearFilters()" class="bg-gray-400 text-gray-800 py-2 hover:bg-gray-500 transition">Clear Filters</button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead class="bg-purple-700 text-white">
+            <tr>
+              <th class="p-3">Name</th>
+              <th class="p-3">Student ID</th>
+              <th class="p-3">Email</th>
+              <th class="p-3">Dept</th>
+              <th class="p-3">Year</th>
+              <th class="p-3">CGPA</th>
+              <th class="p-3">Action</th>
+            </tr>
+          </thead>
+          <tbody id="students-table-body">
+            <tr><td colspan="7" class="p-3 text-center text-gray-500">Loading students...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="applications" class="bg-white p-6 border-2 border-gray-400">
+      <h2 class="text-2xl font-bold text-purple-700 mb-4">Student Applications</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead class="bg-purple-700 text-white">
+            <tr>
+              <th class="p-3">Student</th>
+              <th class="p-3">Company</th>
+              <th class="p-3">Position</th>
+              <th class="p-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="applications-table-body">
+            <tr><td colspan="4" class="p-3 text-center text-gray-500">Loading applications...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="reports" class="bg-white p-6 border-2 border-gray-400">
+      <h2 class="text-2xl font-bold text-purple-700 mb-4">Reports & Insights</h2>
+      <p class="text-gray-600 mb-4">Quick summary of student placements and applications.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-yellow-100 p-6 border-2 border-purple-700 text-center">
+          <h3 class="text-lg font-semibold text-purple-700">Total Students</h3>
+          <p id="stats-total-students" class="text-3xl font-bold mt-2">0</p>
+        </div>
+        <div class="bg-yellow-100 p-6 border-2 border-purple-700 text-center">
+          <h3 class="text-lg font-semibold text-purple-700">Total Applications</h3>
+          <p id="stats-total-applications" class="text-3xl font-bold mt-2">0</p>
+        </div>
+        <div class="bg-yellow-100 p-6 border-2 border-purple-700 text-center">
+          <h3 class="text-lg font-semibold text-purple-700">Placements</h3>
+          <p id="stats-placements" class="text-3xl font-bold mt-2 text-green-600">0</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="edit-student-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-8 border-4 border-purple-700 w-full max-w-2xl">
+      <h2 class="text-2xl font-semibold text-purple-700 mb-4">Edit Student</h2>
+      <form id="edit-student-form" onsubmit="updateStudent(event)" class="space-y-4">
+        <input type="hidden" id="edit-student-collegeid">
+        <input type="hidden" id="edit-student-id-hidden">
+        
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Student ID</label>
+            <input type="text" id="edit-student-id-display" class="border-2 border-gray-500 p-2 w-full bg-gray-300" readonly>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Name</label>
+            <input type="text" id="edit-student-name" class="border-2 border-gray-500 p-2 w-full" required>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Email</label>
+          <input type="email" id="edit-student-email" class="border-2 border-gray-500 p-2 w-full" required>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Department</label>
+            <input type="text" id="edit-student-dept" class="border-2 border-gray-500 p-2 w-full" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Year</label>
+            <input type="number" id="edit-student-year" class="border-2 border-gray-500 p-2 w-full" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">CGPA</label>
+            <input type="number" id="edit-student-cgpa" step="0.01" class="border-2 border-gray-500 p-2 w-full" required>
+          </div>
+        </div>
+        <div class="flex justify-end gap-4">
+          <button type="button" onclick="closeEditModal()" class="bg-gray-400 text-gray-800 px-6 py-2 hover:bg-gray-500 transition">
+            Cancel
+          </button>
+          <button type="submit" class="bg-teal-500 text-white px-6 py-2 hover:bg-teal-600 transition">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- NO LOGIC CHANGES ---
+    let currentCollege = {};
+    let allStudents = []; 
+
+    function logout() {
+      localStorage.removeItem('user');
+      alert("Logging out...");
+      window.location.href = "login.html";
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user || !user.College_ID) {
+        alert('You are not logged in as a college. Redirecting to login page.');
+        window.location.href = 'login.html';
+        return;
+      }
+      currentCollege = user;
+      
+      document.getElementById('college-name-header').textContent = user.Name || 'College Panel';
+      
+      fetchCollegeStats(currentCollege.College_ID);
+      fetchCollegeStudents(currentCollege.College_ID);
+      fetchCollegeApplications(currentCollege.College_ID);
+    });
+
+    async function fetchCollegeStats(collegeId) {
+      try {
+        const response = await fetch(`http://localhost:3000/api/college/stats/${collegeId}`);
+        const stats = await response.json();
+        document.getElementById('stats-total-students').textContent = stats.totalStudents;
+        document.getElementById('stats-total-applications').textContent = stats.totalApplications;
+        document.getElementById('stats-placements').textContent = stats.placements;
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+      }
+    }
+
+    async function fetchCollegeStudents(collegeId) {
+      try {
+        const response = await fetch(`http://localhost:3000/api/college/students/${collegeId}`);
+        allStudents = await response.json(); 
+        populateFilters();
+        renderStudentTable(); 
+      } catch (error) {
+        console.error('Error fetching students:', error);
+        document.getElementById('students-table-body').innerHTML = '<tr><td colspan="7" class="p-3 text-center text-red-500">Could not load students.</td></tr>';
+      }
+    }
+
+    async function fetchCollegeApplications(collegeId) {
+      const tableBody = document.getElementById('applications-table-body');
+      try {
+        const response = await fetch(`http://localhost:3000/api/college/applications/${collegeId}`);
+        const applications = await response.json();
+        
+        tableBody.innerHTML = '';
+        if (applications.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-gray-500">No applications found from your students.</td></tr>';
+          return;
+        }
+
+        applications.forEach(app => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-b hover:bg-gray-50';
+          let statusColor = 'text-yellow-600';
+          if (app.Status === 'Accepted') statusColor = 'text-green-600';
+          if (app.Status === 'Rejected') statusColor = 'text-red-600';
+
+          tr.innerHTML = `
+            <td class="p-3">${app.Student_Name}</td>
+            <td class="p-3">${app.Company_Name}</td>
+            <td class="p-3">${app.Internship_Title}</td>
+            <td class="p-3 ${statusColor} font-semibold">${app.Status}</td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      } catch (error) {
+        console.error('Error fetching applications:', error);
+        tableBody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-red-500">Could not load applications.</td></tr>';
+      }
+    }
+    
+    function populateFilters() {
+      const depts = [...new Set(allStudents.map(s => s.Dept))];
+      const years = [...new Set(allStudents.map(s => s.Year))];
+      
+      const deptSelect = document.getElementById('filter-dept');
+      depts.forEach(dept => {
+        deptSelect.innerHTML += `<option value="${dept}">${dept}</option>`;
+      });
+
+      const yearSelect = document.getElementById('filter-year');
+      years.forEach(year => {
+        yearSelect.innerHTML += `<option value="${year}">${year}</option>`;
+      });
+    }
+
+    function applyFilters() {
+      renderStudentTable();
+    }
+    
+    function clearFilters() {
+      document.getElementById('filter-dept').value = '';
+      document.getElementById('filter-year').value = '';
+      renderStudentTable();
+    }
+
+    function renderStudentTable() {
+      const tableBody = document.getElementById('students-table-body');
+      const deptFilter = document.getElementById('filter-dept').value;
+      const yearFilter = document.getElementById('filter-year').value;
+
+      const filteredStudents = allStudents.filter(student => {
+        const matchesDept = !deptFilter || student.Dept === deptFilter;
+        const matchesYear = !yearFilter || student.Year == yearFilter;
+        return matchesDept && matchesYear;
+      });
+
+      tableBody.innerHTML = '';
+      if (filteredStudents.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="7" class="p-3 text-center text-gray-500">No students found matching filters.</td></tr>';
+        return;
+      }
+
+      filteredStudents.forEach(student => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b hover:bg-gray-50';
+        tr.innerHTML = `
+          <td class="p-3">${student.Name}</td>
+          <td class="p-3">${student.Student_ID}</td>
+          <td class="p-3">${student.email}</td>
+          <td class="p-3">${student.Dept}</td>
+          <td class="p-3">${student.Year}</td>
+          <td class="p-3">${student.CGPA}</td>
+          <td class="p-3">
+            <button onclick='openEditModal(${JSON.stringify(student)})' class="text-orange-600 underline">
+              Edit
+            </button>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+    
+    async function addStudent(event) {
+      event.preventDefault();
+      
+      const body = {
+        collegeId: currentCollege.College_ID,
+        studentId: document.getElementById('new-student-id').value,
+        name: document.getElementById('new-student-name').value,
+        email: document.getElementById('new-student-email').value,
+        password: document.getElementById('new-student-password').value,
+        dept: document.getElementById('new-student-dept').value,
+        year: document.getElementById('new-student-year').value,
+        cgpa: document.getElementById('new-student-cgpa').value,
+      };
+
+      try {
+        const response = await fetch('http://localhost:3000/api/college/students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Failed to add student');
+
+        alert('Student added successfully!');
+        document.getElementById('add-student-form').reset();
+        fetchCollegeStats(currentCollege.College_ID);
+        fetchCollegeStudents(currentCollege.College_ID);
+
+      } catch (error) {
+        console.error('Error adding student:', error);
+        alert(`Error: ${error.message}`);
+      }
+    }
+
+    function openEditModal(student) {
+      document.getElementById('edit-student-collegeid').value = student.College_ID;
+      document.getElementById('edit-student-id-hidden').value = student.Student_ID;
+      document.getElementById('edit-student-id-display').value = student.Student_ID;
+      document.getElementById('edit-student-name').value = student.Name;
+      document.getElementById('edit-student-email').value = student.email;
+      document.getElementById('edit-student-dept').value = student.Dept;
+      document.getElementById('edit-student-year').value = student.Year;
+      document.getElementById('edit-student-cgpa').value = student.CGPA;
+      
+      document.getElementById('edit-student-modal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-student-modal').classList.add('hidden');
+    }
+
+    async function updateStudent(event) {
+      event.preventDefault();
+      const collegeId = document.getElementById('edit-student-collegeid').value;
+      const studentId = document.getElementById('edit-student-id-hidden').value;
+
+      const body = {
+        name: document.getElementById('edit-student-name').value,
+        email: document.getElementById('edit-student-email').value,
+        dept: document.getElementById('edit-student-dept').value,
+        year: document.getElementById('edit-student-year').value,
+        cgpa: document.getElementById('edit-student-cgpa').value,
+      };
+
+      try {
+        const response = await fetch(`http://localhost:3000/api/college/students/${collegeId}/${studentId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Failed to update student');
+
+        alert('Student updated successfully!');
+        closeEditModal();
+        fetchCollegeStudents(currentCollege.College_ID);
+
+      } catch (error) {
+        console.error('Error updating student:', error);
+        alert(`Error: ${error.message}`);
+      }
+    }
+  </script>
+</body>
+</html>

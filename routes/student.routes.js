@@ -1,135 +1,166 @@
 // routes/student.routes.js
 const express = require('express');
 const router = express.Router();
-// IMPORTANT: The path is ../config/db because this file is inside the 'routes' folder
 const { query } = require('../config/db'); 
 
-// --- GET STUDENT PROFILE ---
-// Endpoint: /api/students/:cId/:sId
-router.get('/:cId/:sId', async (req, res) => {
-    const { cId, sId } = req.params;
-    try {
-        // We use the composite key (College_ID and Student_ID)
-        const sql = 'SELECT * FROM Student WHERE College_ID = ? AND Student_ID = ?';
-        const [student] = await query(sql, [cId, sId]);
+/**
+ * @route   GET /api/applications/:collegeId/:studentId
+ * @desc    Get all applications for a SPECIFIC student
+ * @access  Private
+ */
+router.get('/:collegeId/:studentId', async (req, res) => {
+  try {
+    const { collegeId, studentId } = req.params;
 
-        if (student.length === 0) {
-            return res.status(404).json({ error: 'Student not found.' });
-        }
-        res.status(200).json(student[0]);
-    } catch (error) {
-        console.error('Error fetching student profile:', error);
-        res.status(500).json({ error: 'Failed to retrieve student profile.' });
-    }
+    const sql = `
+      SELECT 
+        A.Application_ID, A.Status, A.Applied_Date,
+        I.Name AS Internship_Title,
+        C.Company_Name
+      FROM Application A
+      JOIN Internship I ON A.Internship_ID = I.Internship_ID
+      JOIN Company C ON I.Company_ID = C.Company_ID
+      WHERE 
+        A.College_ID = ? AND A.Student_ID = ?
+      ORDER BY
+        A.Applied_Date DESC;
+    `;
+
+    const applications = await query(sql, [collegeId, studentId]);
+    res.status(200).json(applications);
+
+  } catch (error) {
+    console.error('Error fetching student applications:', error);
+    res.status(500).json({ error: 'Failed to retrieve applications.' });
+  }
 });
 
-// --- POST NEW APPLICATION ---
-// Endpoint: /api/applications
-router.post('/', async (req, res) => {
-    // Get required data from the request body
-    const { studentId, collegeId, internshipId, date } = req.body; 
+/**
+ * @route   POST /api/applications/apply
+ * @desc    Submit a new application
+ * @access  Private
+ */
+router.post('/apply', async (req, res) => {
+  try {
+    const { collegeId, studentId, internshipId } = req.body;
 
-    // Basic validation
-    if (!studentId || !collegeId || !internshipId || !date) {
-        return res.status(400).json({ error: 'Missing required fields (studentId, collegeId, internshipId, date).' });
+    // 1. Check if already applied
+    const checkSql = "SELECT * FROM Application WHERE College_ID = ? AND Student_ID = ? AND Internship_ID = ?";
+    const existing = await query(checkSql, [collegeId, studentId, internshipId]);
+
+    if (existing.length > 0) {
+      return res.status(400).json({ error: 'You have already applied for this internship.' });
     }
 
-    try {
-        // Check for existing application to prevent duplicates
-        const checkSql = 'SELECT * FROM Application WHERE College_ID = ? AND Student_ID = ? AND Internship_ID = ?';
-        const [existing] = await query(checkSql, [collegeId, studentId, internshipId]);
+    // 2. Insert new application
+    const insertSql = `
+      INSERT INTO Application (College_ID, Student_ID, Internship_ID, Status) 
+      VALUES (?, ?, ?, 'Pending')
+    `;
+    await query(insertSql, [collegeId, studentId, internshipId]);
+    
+    // The trigger in your database will automatically decrement the slots
+    res.status(201).json({ success: true, message: 'Application submitted successfully!' });
 
-        if (existing.length > 0) {
-            return res.status(409).json({ error: 'Application already exists for this internship.' });
-        }
-
-        // Insert new application. Initial Status is 'Pending'
-        const insertSql = `
-            INSERT INTO Application (College_ID, Student_ID, Internship_ID, Date, Status) 
-            VALUES (?, ?, ?, ?, 'Pending')
-        `;
-        const [result] = await query(insertSql, [collegeId, studentId, internshipId, date]);
-
-        res.status(201).json({ 
-            message: 'Application submitted successfully!',
-            applicationId: result.insertId 
-        });
-    } catch (error) {
-        console.error('Error submitting application:', error);
-        res.status(500).json({ error: 'Failed to submit application. Check if Student and Internship IDs are valid.' });
-    }
+  } catch (error) {
+    console.error('Error submitting application:', error);
+    res.status(500).json({ error: 'Failed to submit application.' });
+  }
 });
 
-// --- GET STUDENT'S APPLICATIONS ---
-// Endpoint: /api/applications/:cId/:sId
-router.get('/:cId/:sId', async (req, res) => {
-    const { cId, sId } = req.params;
 
+/**
+ * @route   PUT /api/students/password
+ * @desc    Update a student's password
+ * @access  Private
+ */
+router.put('/password', async (req, res) => {
     try {
-        // Join Application with Internship and Company to get full details
+        const { collegeId, studentId, newPassword } = req.body;
+
+        // Note: In a real app, you would HASH this password with bcrypt
         const sql = `
-            SELECT 
-                A.Application_ID, 
-                A.Date, 
-                A.Status,
-                I.Name AS Internship_Title, -- FIXED: Changed I.Title to I.Name
-                C.Company_Name AS Company_Name, -- FIXED: Changed C.Name to C.Company_Name
-                I.Location,
-                I.Stipend
-            FROM 
-                Application A
-            JOIN 
-                Internship I ON A.Internship_ID = I.Internship_ID
-            JOIN
-                Company C ON I.Company_ID = C.Company_ID
-            WHERE 
-                A.College_ID = ? AND A.Student_ID = ?
-            ORDER BY 
-                A.Date DESC;
+            UPDATE Student 
+            SET password = ? 
+            WHERE College_ID = ? AND Student_ID = ?
         `;
-        const [applications] = await query(sql, [cId, sId]);
-
-        res.status(200).json(applications);
-    } catch (error) {
-        console.error('Error fetching applications:', error);
-        res.status(500).json({ error: 'Failed to retrieve applications.' });
-    }
-});
-
-
-// --- UPDATE APPLICATION STATUS (e.g., Pending -> Accepted/Rejected) ---
-// Endpoint: /api/applications/status
-router.put('/status', async (req, res) => {
-    const { applicationId, newStatus } = req.body;
-
-    if (!applicationId || !newStatus) {
-        return res.status(400).json({ error: 'Missing applicationId or newStatus.' });
-    }
-
-    // Optional: Validate newStatus against allowed values
-    const allowedStatuses = ['Pending', 'Accepted', 'Rejected'];
-    if (!allowedStatuses.includes(newStatus)) {
-        return res.status(400).json({ error: 'Invalid status. Must be Pending, Accepted, or Rejected.' });
-    }
-
-    try {
-        const sql = 'UPDATE Application SET Status = ? WHERE Application_ID = ?';
-        const [result] = await query(sql, [newStatus, applicationId]);
+        
+        const result = await query(sql, [newPassword, collegeId, studentId]);
 
         if (result.affectedRows === 0) {
-            return res.status(404).json({ message: 'Application ID not found.' });
+            return res.status(404).json({ error: 'Student not found.' });
         }
 
-        res.status(200).json({ 
-            message: 'Application status updated successfully.',
-            updatedId: applicationId,
-            newStatus: newStatus
-        });
+        res.status(200).json({ success: true, message: 'Password updated successfully!' });
+
     } catch (error) {
-        console.error('Error updating status:', error);
-        res.status(500).json({ error: 'Failed to update application status.' });
+        console.error('Error updating password:', error);
+        res.status(500).json({ error: 'Failed to update password.' });
     }
 });
 
+// routes/student.routes.js
+
+/**
+ * @route   GET /api/students/profile/:collegeId/:studentId
+ * @desc    Get a specific student's profile details (excluding password)
+ * @access  Private
+ */
+router.get('/profile/:collegeId/:studentId', async (req, res) => {
+  try {
+    const { collegeId, studentId } = req.params;
+
+    // Selects all details EXCEPT the password
+    const sql = `
+      SELECT Name, Student_ID, Dept, Year, CGPA, email, Resume_Link 
+      FROM Student 
+      WHERE College_ID = ? AND Student_ID = ?
+    `;
+    
+    // Using [student] destructuring to get the first (and only) result
+    const [student] = await query(sql, [collegeId, studentId]);
+
+    if (!student) {
+      return res.status(404).json({ error: 'Student profile not found.' });
+    }
+
+    res.status(200).json(student);
+
+  } catch (error) {
+    console.error('Error fetching student profile:', error);
+    res.status(500).json({ error: 'Failed to retrieve profile.' });
+  }
+});
+
+// routes/student.routes.js
+
+/**
+ * @route   PUT /api/students/resume
+ * @desc    Update a student's resume link
+ * @access  Private
+ */
+router.put('/resume', async (req, res) => {
+  try {
+    const { collegeId, studentId, resumeLink } = req.body;
+
+    const sql = `
+      UPDATE Student 
+      SET Resume_Link = ? 
+      WHERE College_ID = ? AND Student_ID = ?
+    `;
+    
+    const result = await query(sql, [resumeLink, collegeId, studentId]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Student not found.' });
+    }
+
+    res.status(200).json({ success: true, message: 'Resume updated successfully!' });
+
+  } catch (error) {
+    console.error('Error updating resume link:', error);
+    res.status(500).json({ error: 'Failed to update resume.' });
+  }
+});
 
 module.exports = router;

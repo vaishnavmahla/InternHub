@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | InternHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#5a3e8a",
+            accent: "#f97316",
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-lime-100 font-serif flex items-center justify-center min-h-screen">
+  <div class="bg-white p-10 border-4 border-purple-700 w-full max-w-md">
+    <h1 class="text-3xl font-bold text-center text-purple-700 mb-8">InternHub</h1>
+    <form onsubmit="return loginUser(event)" class="space-y-4">
+      <select id="role" class="w-full border-2 border-gray-500 p-3 text-gray-700">
+        <option value="" disabled selected>Select Role</option>
+        <option value="student">Student</option>
+        <option value="company">Company</option>
+        <option value="college">College</option>
+      </select>
+      
+      <input type="text" id="email" placeholder="Email or ID" required class="w-full border-2 border-gray-500 p-3">
+      
+      <input type="password" id="password" placeholder="Password" required class="w-full border-2 border-gray-500 p-3">
+      <button type="submit" class="w-full bg-teal-500 text-white py-2 font-semibold hover:bg-teal-600 transition">
+        Login
+      </button>
+    
+    </form>
+    <p class="text-center text-gray-500 mt-6 text-sm">© 2025 InternHub</p>
+  </div>
+
+  <script>
+    // --- NO LOGIC CHANGES ---
+    async function loginUser(event) {
+      event.preventDefault(); 
+
+      const role = document.getElementById("role").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      if (!role) {
+        alert("Please select a role.");
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:3000/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role, email, password }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+          if (role === "student") window.location.href = "student.html";
+          else if (role === "company") window.location.href = "company.html";
+          else if (role === "college") window.location.href = "college.html";
+        
+        } else {
+          alert(data.message || 'Login failed. Please check your credentials.');
+        }
+
+      } catch (error) {
+        console.error('Error during login:', error);
+        alert('Could not connect to the server. Please try again later.');
+      }
+    }
+  </script>
+</body>
+</html>
